@@ -1,0 +1,18 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+venv/
+env/
+.venv/
+.streamlit/credentials.toml
+
+# Datasets (Prevent pushing large CSV files)
+data/*.csv
+
+# Models
+models/*.pkl
+
+# Ignore chart artifacts
+charts/*.png
