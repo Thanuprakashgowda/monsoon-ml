@@ -1,8 +1,3 @@
-"""
-app.py  –  Monsoon ML Predictor (ISRO Aesthetic)
-================================================
-"""
-
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -20,124 +15,21 @@ import time
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Monsoon ML | ISRO Aesthetic",
-    page_icon="🛰️",
+    page_title="Rainfall Prediction Dashboard",
+    page_icon="🌧️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Custom CSS (Glassmorphism, PWA, Rain Particles) ──────────────────────────
+# ── Custom CSS (Clean & Basic) ────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-html, body, [class*="st-"] {
-    font-family: 'Inter', sans-serif !important;
+/* Basic styling to keep things clean */
+.block-container {
+    padding-top: 2rem;
 }
-
-/* Global Dark Base */
-.stApp {
-    background-color: #0F172A;
-    color: #F8FAFC;
-}
-
-/* Advanced Rain Particles (CSS Only, 60fps) */
-body::before {
-    content: "";
-    position: fixed;
-    top: -100px; left: 0; right: 0; bottom: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image: 
-        linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.05) 50%, rgba(255,255,255,0)),
-        linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0));
-    background-size: 15px 120px, 40px 200px;
-    background-position: 0 0, 20px 50px;
-    animation: rain 0.8s linear infinite;
-    opacity: 0.8;
-}
-@keyframes rain {
-    0% { background-position: 0 0, 20px 50px; }
-    100% { background-position: 0 120px, 20px 250px; }
-}
-
-/* Glassmorphism Cards */
-.glass-card {
-    background: rgba(30, 41, 59, 0.6);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
-    padding: 1.5rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    margin-bottom: 1.5rem;
-    transition: transform 0.3s ease;
-    position: relative;
-    z-index: 1;
-}
-
-/* Typography & Layout */
-.card-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #94A3B8;
-    margin-bottom: 1rem;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 0;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-}
-
-.brand {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: white;
-    background: linear-gradient(to right, #38BDF8, #818CF8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Neumorphic Button Glow */
-.stButton > button {
-    background: linear-gradient(135deg, #0EA5E9 0%, #3B82F6 100%) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 12px !important;
-    padding: 0.8rem 2rem !important;
-    font-weight: 700 !important;
-}
-.stButton > button:hover {
-    transform: scale(1.02);
-}
-
-/* Metric specific */
-.big-metric {
-    font-size: 4rem;
-    font-weight: 800;
-    background: linear-gradient(180deg, #FFFFFF 0%, #94A3B8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1;
-}
-
-/* Badge */
-.forecast-badge {
-    background: rgba(56, 189, 248, 0.15);
-    color: #38BDF8;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    padding: 6px 16px;
-    border-radius: 50px;
-    font-weight: 600;
-}
-
 </style>
 """, unsafe_allow_html=True)
-
 
 # ── Load artefacts ────────────────────────────────────────────────────────────
 @st.cache_resource
@@ -210,7 +102,6 @@ SUBDIVISIONS_META = {
 }
 MONTH_NAMES = {1:"January",2:"February",3:"March",4:"April",5:"May",6:"June",7:"July",8:"August",9:"September",10:"October",11:"November",12:"December"}
 
-
 # ── Prediction Logic ────────────────────────────────────────────────────────
 def predict_rainfall(subdiv, year, month, lag1, lag2, lag3):
     meta = SUBDIVISIONS_META[subdiv]
@@ -262,29 +153,21 @@ def predict_rainfall(subdiv, year, month, lag1, lag2, lag3):
 if 'subdiv_sel' not in st.session_state:
     st.session_state.subdiv_sel = "South Interior Karnataka"
 
-st.markdown(f"""
-<div class="topbar">
-    <div class="brand">🛰️ Monsoon ML</div>
-    <div class="forecast-badge">{st.session_state.subdiv_sel} Forecast Node</div>
-</div>
-""", unsafe_allow_html=True)
-
+st.title("🌧️ Rainfall Prediction Dashboard")
+st.markdown(f"**Current Area:** {st.session_state.subdiv_sel}")
+st.divider()
 
 col_left, col_right = st.columns([1, 1.5], gap="large")
 
 # ── Left Map Panel (40%) ────────────────────────────────────────────────────
 with col_left:
-    st.markdown("""
-    <div class="glass-card">
-        <div class="card-title"><i>🛰️</i> SAT-LINK: Regional Anomalies</div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.subheader("📍 Subdivision Map")
     
     # Folium Map
-    m = folium.Map(location=[22.0, 79.0], zoom_start=4.5, tiles="CartoDB dark_matter")
+    m = folium.Map(location=[22.0, 79.0], zoom_start=4.5)
     # Draw markers
     for k, v in SUBDIVISIONS_META.items():
-        color = "#10B981" if k == st.session_state.subdiv_sel else "#1E3A8A"
+        color = "green" if k == st.session_state.subdiv_sel else "blue"
         opacity = 1.0 if k == st.session_state.subdiv_sel else 0.5
         radius = 8 if k == st.session_state.subdiv_sel else 4
         folium.CircleMarker(
@@ -301,64 +184,54 @@ with col_left:
 
 # ── Right Content Panel (60%) ───────────────────────────────────────────────
 with col_right:
-    
-    # Advanced Input Form (Inline)
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-    st.markdown('<div class="card-title"><i>🔮</i> PREDICTION ORACLE</div>', unsafe_allow_html=True)
+    st.subheader("📝 Prediction Inputs")
     
     c_sub, c_mo, c_yr = st.columns([2, 1, 1])
     with c_sub: 
         subdiv_param = st.selectbox("Subdivision", list(SUBDIVISIONS_META.keys()), 
                                     index=list(SUBDIVISIONS_META.keys()).index(st.session_state.subdiv_sel))
         st.session_state.subdiv_sel = subdiv_param
-    with c_mo: month_sel = st.slider("Month", 1, 12, 7)
-    with c_yr: year_sel = st.slider("Year", 2024, 2030, 2025)
+    with c_mo: month_sel = st.selectbox("Month", range(1, 13), index=6, format_func=lambda x: MONTH_NAMES[x])
+    with c_yr: year_sel = st.number_input("Year", min_value=2024, max_value=2050, value=2025)
     
-    st.markdown("<p style='color:#64748B; font-size:0.85rem; margin-bottom:5px;'>T-Telemetry Defaults (mm)</p>", unsafe_allow_html=True)
+    st.markdown("##### Past Rainfall Data (mm)")
     c1, c2, c3 = st.columns(3)
-    with c1: lag3_val = st.number_input("T-3", 0.0, None, 50.0)
-    with c2: lag2_val = st.number_input("T-2", 0.0, None, 100.0)
-    with c3: lag1_val = st.number_input("T-1", 0.0, None, 150.0)
+    with c1: lag3_val = st.number_input("3 Months Ago", value=50.0)
+    with c2: lag2_val = st.number_input("2 Months Ago", value=100.0)
+    with c3: lag1_val = st.number_input("Previous Month", value=150.0)
     
-    predict_clicked = st.button("INITIATE PREDICTION MATRIX", use_container_width=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+    predict_clicked = st.button("Predict Rainfall", type="primary", use_container_width=True)
 
     # Output State
     if predict_clicked:
-        bar = st.progress(0)
-        for i in range(100):
-            bar.progress(i + 1)
-            time.sleep(0.005)
-        bar.empty()
+        with st.spinner("Processing prediction..."):
+            time.sleep(0.5)
         
         pred_mm, feat_row, feat_df = predict_rainfall(subdiv_param, year_sel, month_sel, lag1_val, lag2_val, lag3_val)
         
-        # Determine risk
-        risk_color = "#38BDF8"
-        risk_text = "LOW - Clear Skies"
-        if pred_mm > 300: risk_color, risk_text = "#EF4444", "EXTREME - Flood Warning"
-        elif pred_mm > 150: risk_color, risk_text = "#F59E0B", "HIGH - Umbrella Ready"
-        elif pred_mm > 50: risk_color, risk_text = "#10B981", "MEDIUM - Normal Showers"
+        st.divider()
+        st.subheader("📊 Results")
         
-        st.markdown(f"""
-        <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-                <div style="font-size:0.9rem; color:#94A3B8; text-transform:uppercase;">Volume Estimate ({MONTH_NAMES[month_sel]})</div>
-                <div class="big-metric">{pred_mm:.1f}<span style="font-size:1.5rem; color:#64748B;"> mm</span></div>
-            </div>
-            <div style="text-align:right;">
-                <div style="font-size:0.9rem; color:#94A3B8; text-transform:uppercase;">Threat Level</div>
-                <div style="font-size:1.5rem; font-weight:700; color:{risk_color};">{risk_text}</div>
-                <div style="font-size:0.8rem; color:#64748B; margin-top:5px;">R² Accuracy: {metrics_info.get('best_r2', 0.80):.2f}</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        # Determine risk
+        if pred_mm > 300: risk_text = "⚠️ EXTREME - Flood Warning"
+        elif pred_mm > 150: risk_text = "🌧️ HIGH - Heavy Rainfall Expected"
+        elif pred_mm > 50: risk_text = "🌦️ MEDIUM - Normal Showers"
+        else: risk_text = "☀️ LOW - Clear Skies"
+        
+        c_res1, c_res2 = st.columns(2)
+        with c_res1:
+            st.metric(label=f"Predicted Rainfall for {MONTH_NAMES[month_sel]}", value=f"{pred_mm:.1f} mm")
+        with c_res2:
+            st.metric(label="Status Level", value=risk_text)
+            
+        st.info(f"R² Model Accuracy: {metrics_info.get('best_r2', 0.80):.2f}")
+        
+        st.divider()
         
         # Visuals
         c_v1, c_v2 = st.columns(2)
         with c_v1:
-            st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-            st.markdown('<div class="card-title"><i>📈</i> 6-Month Trajectory</div>', unsafe_allow_html=True)
+            st.markdown("##### 📈 6-Month Forecast")
             # Forecast 6 months out
             f_months = []
             f_preds = []
@@ -372,34 +245,28 @@ with col_right:
                 f_preds.append(p)
                 t_lag3, t_lag2, t_lag1 = t_lag2, t_lag1, p
             
-            fig_line = go.Figure(go.Scatter(x=f_months, y=f_preds, fill='tozeroy', line=dict(color="#38BDF8", width=3, shape="spline"), mode='lines+markers', name="Forecast"))
-            fig_line.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=220, margin=dict(l=0,r=0,t=10,b=0), font_color="#94A3B8")
-            fig_line.update_yaxes(gridcolor="rgba(255,255,255,0.05)")
-            st.plotly_chart(fig_line, use_container_width=True, config={'displayModeBar': False})
-            st.markdown('</div>', unsafe_allow_html=True)
+            fig_line = go.Figure(go.Scatter(x=f_months, y=f_preds, fill='tozeroy', mode='lines+markers', name="Forecast"))
+            fig_line.update_layout(height=220, margin=dict(l=0,r=0,t=10,b=0))
+            st.plotly_chart(fig_line, use_container_width=True)
             
         with c_v2:
-            st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-            st.markdown('<div class="card-title"><i>🧠</i> SHAP Explainability Subsystem</div>', unsafe_allow_html=True)
-            # SHAP style bar chart (horizontal feature importances)
+            st.markdown("##### 🧠 Key Factors (Feature Importance)")
             top5 = feat_df.head(5)
-            fig_bar = go.Figure(go.Bar(x=top5['Importance'], y=top5['Feature'], orientation='h', marker=dict(color="#818CF8")))
-            fig_bar.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=220, margin=dict(l=0,r=0,t=10,b=0), font_color="#94A3B8")
+            fig_bar = go.Figure(go.Bar(x=top5['Importance'], y=top5['Feature'], orientation='h'))
+            fig_bar.update_layout(height=220, margin=dict(l=0,r=0,t=10,b=0))
             fig_bar.update_yaxes(autorange="reversed")
-            st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': False})
+            st.plotly_chart(fig_bar, use_container_width=True)
             
             top_feat = top5.iloc[0]['Feature']
             pct = top5.iloc[0]['Importance'] * 100
-            st.markdown(f"<div style='font-size:0.85rem; color:#A7F3D0'><strong>Insight:</strong> <code>{top_feat}</code> drives {pct:.1f}% of the model logic.</div>", unsafe_allow_html=True)
-            st.markdown('</div>', unsafe_allow_html=True)
+            st.caption(f"**Insight:** `{top_feat}` is the most prominent factor, driving {pct:.1f}% of the model logic.")
 
 
 # ── Sidebar Extras ────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### ISRO Advanced Settings")
-    st.markdown("Override environmental variables prior to telemetry uplink.")
+    st.header("Settings")
     st.slider("Humidity Offset (%)", -20, 20, 0)
     st.slider("Temp Anomaly (°C)", -5.0, 5.0, 0.0)
-    st.selectbox("Inference Core", ["RandomForest Ensemble", "XGBoost Matrix"])
-    if st.button("Export Telemetry (PDF)"):
-        st.success("Report Generated. Standing by for download.")
+    st.selectbox("Model Selection", ["Random Forest", "XGBoost"])
+    if st.button("Export Report (PDF)"):
+        st.success("Report generated successfully.")
